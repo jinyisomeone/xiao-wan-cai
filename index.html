@@ -151,6 +151,19 @@ footer{padding:8px 16px 16px;color:var(--mute);font-size:12px;text-align:center}
 .swipe::-webkit-scrollbar{display:none}
 .swipe .combo{flex:0 0 86%;max-width:380px;scroll-snap-align:center;margin-bottom:0}
 .swhint{margin:0 0 6px;text-align:right}
+
+/* 翻页本：合页在左，螺旋圈 */
+.swipe{display:none}
+.flipbook{display:grid;perspective:1600px;margin:4px 0 0 10px;touch-action:pan-y}
+.flipbook .page{grid-area:1/1;transform-origin:left center;transition:transform .65s cubic-bezier(.45,.05,.25,1);backface-visibility:hidden;-webkit-backface-visibility:hidden;position:relative}
+.flipbook .page.flipped{transform:rotateY(-178deg);pointer-events:none}
+.flipbook .page .combo{margin:0;height:100%;box-sizing:border-box;padding-left:26px;box-shadow:4px 6px 0 rgba(0,0,0,.28);border-radius:4px 14px 14px 4px}
+.flipbook .page::before{content:"";position:absolute;z-index:2;left:-9px;top:14px;bottom:14px;width:20px;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,#f2d479 0 3.5px,#1b1a18 3.8px 5.5px,transparent 6px) 0 0/20px 26px repeat-y}
+.fnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+.fcount{font-size:13px;color:var(--mute)}
+.fbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--chalk);background:transparent;color:var(--chalk);font-size:24px;line-height:1;cursor:pointer}
+.fbtn:disabled{opacity:.3}
 </style>
 </head>
 <body>
@@ -473,17 +486,38 @@ function itemRow(i, q = 1) {
     el('div', { class: 'nmw' }, dishArt(i, 40), el('div', {}, i.name, el('div', { class: 'm' }, i.portion))),
     el('div', { class: 'r2' }, `${i.kcal * q} kcal`, el('small', {}, i.tier ? TIERS[i.tier].name : free ? '免费' : '')));
 }
+// 翻页卡片：合页在左边，向左滑翻到下一张，向右滑翻回上一张
+function flipBook(cards, label) {
+  const n = cards.length; let cur = 0;
+  const book = el('div', { class: 'flipbook' });
+  const pages = cards.map((c) => { const p = el('div', { class: 'page' }, c); book.append(p); return p; });
+  const info = el('span', { class: 'fcount' });
+  const prev = el('button', { class: 'fbtn', 'aria-label': '上一张', onclick: () => go(-1) }, '‹');
+  const next = el('button', { class: 'fbtn', 'aria-label': '下一张', onclick: () => go(1) }, '›');
+  function paint() {
+    pages.forEach((p, i) => { p.classList.toggle('flipped', i < cur); p.style.zIndex = i < cur ? i + 1 : n - i + n; p.inert = i !== cur; });
+    info.textContent = `${label} ${cur + 1} / ${n}`;
+    prev.disabled = cur === 0; next.disabled = cur === n - 1;
+  }
+  function go(d) { const t = Math.max(0, Math.min(n - 1, cur + d)); if (t !== cur) { cur = t; paint(); } }
+  let x0 = null, y0 = 0;
+  book.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+  book.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) go(dx < 0 ? 1 : -1); });
+  book.addEventListener('pointercancel', () => { x0 = null; });
+  paint();
+  const wrap = el('div', {}, book, n > 1 ? el('div', { class: 'fnav' }, prev, info, next) : null);
+  return wrap;
+}
 function renderResults() {
   const box = $('results'); box.textContent = '';
   const S = SCENES[state.scene];
   if (S.pot) return renderPots(box);
   const combos = buildCombos();
   if (!combos.length) { box.append(el('p', { class: 'note' }, '这个条件下没找到合适的搭配，放宽一下预算或忌口试试。')); return; }
-  const row = el('div', { class: 'swipe' });
-  box.append(el('div', { class: 'note swhint' }, '左右滑动，看看其他搭配 →'), row);
+  const row = [];
   combos.forEach((c, idx) => {
     const t = sum(c.items), balanced = macroStatus(t).every((s) => s.st !== 'low' && s.st !== 'high');
-    row.append(el('div', { class: 'combo' },
+    row.push(el('div', { class: 'combo' },
       el('h3', {}, `方案 ${'ABC'[idx]}`),
       el('div', { class: 'badges' }, balanced ? el('span', { class: 'badge' }, '营养均衡') : null),
       macroChips(t),
@@ -494,22 +528,21 @@ function renderResults() {
         state.tray = {}; c.items.forEach((i) => { state.tray[i.id] = 1; }); renderMenu(); renderTray(); openSheet();
       } }, '就这份，放进餐盘'))));
   });
-  box.append(el('button', { class: 'ghost', onclick: () => { state.seed++; renderResults(); } }, '换一批'));
+  box.append(flipBook(row, '方案'), el('button', { class: 'ghost', style: 'margin-top:10px', onclick: () => { state.seed++; renderResults(); } }, '换一批'));
 }
 function renderPots(box) {
   const pots = MENU.filter((i) => i.cat === 'pot' && allowed(i)).sort((a, b) => a.kcal - b.kcal);
-  const row = el('div', { class: 'swipe' });
-  if (pots.length > 1) box.append(el('div', { class: 'note swhint' }, '左右滑动，看看其他锅 →'));
-  box.append(row);
+  const row = [];
   for (const p of pots) {
     const per = { kcal: p.kcal / p.serves, p: p.p / p.serves, c: p.c / p.serves, f: p.f / p.serves };
-    row.append(el('div', { class: 'combo' },
+    row.push(el('div', { class: 'combo' },
       el('h3', {}, p.name),
       el('div', { class: 'item' }, el('div', {}, '每人约', el('div', { class: 'm' }, `整锅 ${p.kcal} kcal，${p.serves} 人分`)), el('div', { class: 'r2' }, `${r0(per.kcal)} kcal`)),
       macroBar(per),
       el('div', { class: 'total' }, el('span', { class: 'note' }, `${p.portion} · 不含主食`), el('b', {}, money(p.price))),
       el('div', { style: 'margin-top:10px' }, el('button', { class: 'primary', onclick: () => { state.tray = { [p.id]: 1 }; renderMenu(); renderTray(); openSheet(); } }, '点这个锅'))));
   }
+  if (row.length) box.append(flipBook(row, '小火锅'));
 }
 const CATS = [['protein', '荤菜'], ['veg', '素菜'], ['staple', '白饭'], ['soup', '汤'], ['pot', '小火锅'], ['drink', '饮品']];
 function renderMenu() {
