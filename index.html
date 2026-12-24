@@ -477,7 +477,7 @@ function renderRule() {
   const box = $('rule'); box.textContent = '';
   const ts = Object.values(TIERS);
   box.append(el('div', { class: 'tiers' }, ts.map((t) => el('div', { class: 'tr' }, el('span', { class: 'dot', style: `background:${t.color}` }), t.name, el('b', {}, money(t.price))))),
-    el('div', { class: 'ex' }, '按碗的颜色算钱 · 一元套餐：不限量米饭 + 汤'));
+    el('div', { class: 'ex' }, '按碗的颜色算钱'));
 }
 function renderScenes() {
   const box = $('scenes'); box.textContent = '';
