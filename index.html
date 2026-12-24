@@ -146,6 +146,11 @@ footer{padding:8px 16px 16px;color:var(--mute);font-size:12px;text-align:center}
 .tbn{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:92%;padding:2px 8px;border-radius:999px;background:#fffaf0;border:2px solid #1b1a18;color:#1b1a18;font-weight:700;font-size:max(11px,9.5cqw);line-height:1.2;text-align:center;white-space:nowrap}
 .tray .tb.pot .tbn{bottom:8%}
 .tray .tb.pot .tbn{font-size:12px;bottom:6%}
+
+.swipe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:2px 12px 10px;scrollbar-width:none}
+.swipe::-webkit-scrollbar{display:none}
+.swipe .combo{flex:0 0 86%;max-width:380px;scroll-snap-align:center;margin-bottom:0}
+.swhint{margin:0 0 6px;text-align:right}
 </style>
 </head>
 <body>
@@ -181,14 +186,14 @@ footer{padding:8px 16px 16px;color:var(--mute);font-size:12px;text-align:center}
   </section>
 
   <section>
-    <div class="selhead"><h2>④ 自己点 · 看营养和钱</h2><div class="seltot" id="selTot" hidden><b id="selK"></b><span id="selH"></span></div></div>
+    <div class="selhead"><h2>自由搭配</h2><div class="seltot" id="selTot" hidden><b id="selK"></b><span id="selH"></span></div></div>
     <div id="mxCard"></div>
     <div class="tabs chips" id="tabs"></div>
     <div class="panel" id="menuList"></div>
   </section>
 
   <section id="aiSec" hidden>
-    <h2>⑤ 还有特别要求？问问 AI</h2>
+    <h2>④ 还有特别要求？问问 AI</h2>
     <div class="panel">
       <textarea id="aiQ" placeholder="例如：我刚跑完步，有点上火，想吃清淡点，不要太贵"></textarea>
       <div class="row" style="margin-top:8px"><span class="note">AI 只会从本店菜单里推荐</span><button class="primary" id="aiGo">问一下</button></div>
@@ -474,9 +479,11 @@ function renderResults() {
   if (S.pot) return renderPots(box);
   const combos = buildCombos();
   if (!combos.length) { box.append(el('p', { class: 'note' }, '这个条件下没找到合适的搭配，放宽一下预算或忌口试试。')); return; }
+  const row = el('div', { class: 'swipe' });
+  box.append(el('div', { class: 'note swhint' }, '左右滑动，看看其他搭配 →'), row);
   combos.forEach((c, idx) => {
     const t = sum(c.items), balanced = macroStatus(t).every((s) => s.st !== 'low' && s.st !== 'high');
-    box.append(el('div', { class: 'combo' },
+    row.append(el('div', { class: 'combo' },
       el('h3', {}, `方案 ${'ABC'[idx]}`),
       el('div', { class: 'badges' }, balanced ? el('span', { class: 'badge' }, '营养均衡') : null),
       macroChips(t),
@@ -491,9 +498,12 @@ function renderResults() {
 }
 function renderPots(box) {
   const pots = MENU.filter((i) => i.cat === 'pot' && allowed(i)).sort((a, b) => a.kcal - b.kcal);
+  const row = el('div', { class: 'swipe' });
+  if (pots.length > 1) box.append(el('div', { class: 'note swhint' }, '左右滑动，看看其他锅 →'));
+  box.append(row);
   for (const p of pots) {
     const per = { kcal: p.kcal / p.serves, p: p.p / p.serves, c: p.c / p.serves, f: p.f / p.serves };
-    box.append(el('div', { class: 'combo' },
+    row.append(el('div', { class: 'combo' },
       el('h3', {}, p.name),
       el('div', { class: 'item' }, el('div', {}, '每人约', el('div', { class: 'm' }, `整锅 ${p.kcal} kcal，${p.serves} 人分`)), el('div', { class: 'r2' }, `${r0(per.kcal)} kcal`)),
       macroBar(per),
