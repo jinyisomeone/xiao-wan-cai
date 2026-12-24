@@ -656,20 +656,65 @@ function closeSheet() { $('sheet').classList.remove('open'); }
 function renderAll() { renderRule(); renderScenes(); renderGoal(); renderResults(); renderMenu(); renderTray(); }
 
 /* ---------- AI 问答（可用时才显示） ---------- */
+// AI 推荐结果：弹出和“方案”一样的卡片，可以加减份数并放入餐盘
+function renderAISheet(rec) {
+  const box = $('sheetBox'); box.textContent = '';
+  box.append(el('div', { class: 'row' }, el('div', { class: 'sheet-h' }, '为你推荐'), el('button', { class: 'ghost', onclick: closeSheet }, '关闭')));
+  const body = el('div', { class: 'combo', style: 'margin-top:10px' });
+  box.append(body);
+  const paint = () => {
+    body.textContent = '';
+    const items = Object.entries(rec.qty).filter(([, q]) => q > 0).map(([id, q]) => ({ it: BY_ID[id], q }));
+    const t = { kcal: 0, p: 0, c: 0, f: 0, price: 0 };
+    const saved = state.tray; state.tray = Object.fromEntries(items.map(({ it, q }) => [it.id, q]));
+    for (const { it, q } of items) { if (it.cat !== 'drink') { const d = it.serves || 1; t.kcal += it.kcal * q / d; t.p += it.p * q / d; t.c += it.c * q / d; t.f += it.f * q / d; } t.price += priceOf(it) * q; }
+    state.tray = saved;
+    body.append(el('h3', {}, 'AI 搭配'));
+    if (items.length) body.append(macroChips(t));
+    for (const id of Object.keys(rec.qty)) {
+      const it = BY_ID[id], q = rec.qty[id];
+      body.append(el('div', { class: 'dish' },
+        el('div', { class: 'nmw' }, dishArt(it, 46), el('div', {}, el('div', { class: 'nm' }, it.name),
+          el('div', { class: 'm' }, it.tier ? TIERS[it.tier].name : it.cat === 'drink' ? '加购冰粉' : it.portion))),
+        el('div', { class: 'qty' },
+          q ? el('button', { 'aria-label': '减少', onclick: () => { rec.qty[id] = q - 1; paint(); } }, '−') : null,
+          el('span', {}, q),
+          el('button', { class: 'add', 'aria-label': '加一份', onclick: () => { rec.qty[id] = it.limit ? Math.min(q + 1, it.limit) : q + 1; paint(); } }, '+'))));
+    }
+    if (rec.reason) body.append(el('div', { class: 'note', style: 'margin-top:10px' }, rec.reason));
+    body.append(el('div', { style: 'margin-top:12px' }, el('button', { class: 'primary', ...(items.length ? {} : { disabled: '' }), onclick: () => {
+      state.tray = Object.fromEntries(items.map(({ it, q }) => [it.id, q]));
+      renderMenu(); renderTray(); openSheet();
+    } }, '放入餐盘')));
+  };
+  paint();
+}
+function parseAI(text) {
+  const m = text.match(/\{[\s\S]*\}/); if (!m) return null;
+  try {
+    const o = JSON.parse(m[0]); const qty = {};
+    for (const x of (o.items || [])) { const id = typeof x === 'string' ? x : x.id; if (BY_ID[id]) qty[id] = Math.max(1, Math.min(BY_ID[id].limit || 3, (x && x.qty) || 1)); }
+    return Object.keys(qty).length ? { qty, reason: String(o.reason || '').slice(0, 120) } : null;
+  } catch (e) { return null; }
+}
 async function initAI() {
   let sample = null;
   try { sample = await window.claude?.use('sample'); } catch (e) { /* 不可用就不显示 */ }
   if (!sample) return;
   $('aiSec').hidden = false;
+  let last = null;
+  const show = (rec) => { last = rec; renderAISheet(rec); $('sheet').classList.add('open'); };
   $('aiGo').addEventListener('click', async () => {
     const q = $('aiQ').value.trim(); if (!q) return;
     const out = $('aiOut'); out.textContent = '想一想……'; $('aiGo').disabled = true;
     const tiers = Object.values(TIERS).map((t) => `${t.name} ${t.price}`).join('；');
-    const menu = MENU.map((i) => `${i.name}|${i.cat}|${i.portion}|${i.kcal}kcal|蛋白${i.p}g|脂肪${i.f}g|${i.tier ? TIERS[i.tier].name + ' S$' + TIERS[i.tier].price : 'S$' + i.price}|${i.tags.join(',')}`).join('\n');
-    const prompt = `你是“妈妈手小碗菜”档口的点菜助手。只能从下面菜单里推荐，不能编造菜品，热量用菜单里的数字相加，不要给医疗建议。\n价格规则：菜按碗的颜色算钱（${tiers}，单位新币），一元套餐 S$1（不限量米饭 + 汤）；冰粉加 S$2 任选一份，每人限一份。\n回答用简体中文、口语、简短：先给一个推荐搭配（逐项列出，写明碗的颜色，给出蛋白质和碳水的大致克数，不要报总价），再用一句话说明理由。\n小火锅(pot)的热量是整锅，2人分。\n\n菜单（名称|类别|份量|热量|蛋白|脂肪|价格|标签）：\n${menu}\n\n顾客的要求：${q}`;
+    const menu = MENU.filter((i) => i.cat !== 'pot' || /火锅|锅/.test(i.name)).map((i) => `${i.id}|${i.name}|${i.cat}|${i.kcal}kcal|蛋白${i.p}g|碳水${i.c}g|${i.tags.join(',')}`).join('\n');
+    const prompt = `你是“妈妈手小碗菜”档口的点菜助手。只能从下面菜单里推荐，不能编造菜品，不要给医疗建议。\n价格规则：菜按碗的颜色算钱（${tiers}，单位新币），一元套餐 s1 只要 S$1（不限量米饭 + 汤）；冰粉 d1/d2 加 S$2 任选一份，每人限一份，需要先选满 3 样荤菜/素菜。\n只输出一个 JSON，不要任何其他文字，格式：{"items":[{"id":"菜单里的id","qty":1}],"reason":"一句口语化的理由，不要报价格"}\n推荐 2-4 样菜（荤菜、素菜），一般配上 s1；顾客要求里提到的口味或目标要照顾到。\n\n菜单（id|名称|类别|热量|蛋白|碳水|标签）：\n${menu}\n\n顾客的要求：${q}`;
     try {
-      const res = await sample(prompt, { cache: false, modelTier: 'default', onText: ({ text }) => { out.textContent = text; } });
-      out.textContent = res.text;
+      const res = await sample(prompt, { cache: false, modelTier: 'default' });
+      const rec = parseAI(res.text);
+      if (rec) { show(rec); out.textContent = ''; out.append(el('button', { class: 'ghost', onclick: () => show(last) }, '再看一次推荐')); }
+      else out.textContent = '这次没搭配出来，换个说法再问一次试试。';
     } catch (e) {
       out.textContent = e && e.code === 'rate_limited' ? '问得有点频繁，稍后再试。' : '暂时没法回答，可以先用上面的搭配。';
     } finally { $('aiGo').disabled = false; }
