@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>妈妈手小碗菜 · 点菜小助手</title>
+<meta name="claude:search" content="Mobile menu guide for a small-dish food stall with chalkboard styling. Pick a situation like after the gym or fat loss, set a calorie target, get suggested bowl combinations with calories, protein, fat and a price calculated by bowl colour. Build your own tray and see the running total.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@500;700&display=swap">
+<style>:root{--bg:#2b362f;--bg2:#34413b;--card:#3b4943;--ink:#f4f1e8;--mute:#b9b6a6;--line:#55645c;--chalk:#f2d479;--kraft:#c9a273;--green:#8bc48a;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--bg2),var(--bg));color:var(--ink);font:16px/1.5 "Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:96px;min-height:100vh}
+header{padding:20px 16px 10px;max-width:640px;margin:0 auto}
+header h1{margin:0;font:400 34px/1.1 "Ma Shan Zheng",cursive;color:var(--ink);text-shadow:0 0 6px rgba(255,255,255,.25)}
+header .sub{margin:4px 0 12px;color:var(--chalk);font:400 17px "Ma Shan Zheng",cursive;letter-spacing:1px}
+.rule{border:2px solid var(--kraft);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.15)}
+.rule .t{font:400 18px "Ma Shan Zheng",cursive;color:var(--ink);margin-bottom:6px}
+.rule .tiers{display:flex;gap:8px;flex-wrap:wrap}
+.rule .tr{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:10px;padding:4px 10px 4px 6px;font-size:14px}
+.rule .tr b{color:var(--chalk);font-size:16px}
+.rule .ex{margin-top:6px;font-size:13px;color:var(--mute)}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid #1b1a18;flex:none;vertical-align:-3px}
+main{max-width:640px;margin:0 auto;padding:0 12px}
+section{margin:18px 0}
+h2{font:400 19px "Ma Shan Zheng",cursive;margin:0 0 8px;color:var(--chalk);letter-spacing:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px dashed var(--kraft);background:transparent;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer;color:var(--ink);font-family:inherit}
+.chip[aria-pressed=true]{background:var(--chalk);border:1.5px solid var(--chalk);color:#2b362f;font-weight:700}
+.chip.sm{padding:5px 11px;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+input[type=range]{width:100%;accent-color:var(--chalk)}
+.target{font:400 38px "Ma Shan Zheng",cursive;color:var(--chalk)}
+.target small{font:400 14px "Noto Sans SC";color:var(--mute)}
+.note{color:var(--mute);font-size:13px}
+.combo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.combo h3{margin:0 0 6px;font:400 22px "Ma Shan Zheng",cursive;color:var(--ink)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.badge{font-size:12px;background:var(--chalk);color:#2b362f;border-radius:6px;padding:1px 8px;font-weight:700}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.item:last-of-type{border-bottom:0}
+.item .nmw{display:flex;align-items:center;gap:8px}
+.item .m{color:var(--mute);font-size:12px}
+.item .r2{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .r2 small{display:block;color:var(--mute);font-size:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.total b{font:400 30px "Ma Shan Zheng",cursive;color:var(--chalk)}
+.price{color:var(--ink);font-weight:700}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 4px;background:var(--line)}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--col)}
+button.primary{background:var(--chalk);color:#2b362f;border:0;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+button.ghost{background:transparent;color:var(--chalk);border:1.5px solid var(--chalk);border-radius:12px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.tabs{padding-bottom:6px;margin-bottom:6px}
+.dish{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dish:last-child{border-bottom:0}
+.dish .nmw{display:flex;align-items:center;gap:10px}
+.dish .nm{font-weight:700}
+.dish .m{font-size:12px;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--chalk);background:transparent;color:var(--chalk);font-size:18px;line-height:1;cursor:pointer;padding:0}
+.qty button.add{background:var(--chalk);color:#2b362f}
+.qty span{min-width:16px;text-align:center}
+#trayBar{position:fixed;left:0;right:0;bottom:0;background:#1b2420;border-top:2px solid var(--kraft);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;cursor:pointer;z-index:5}
+#trayBar b{font-size:18px}
+#trayBar .go{background:var(--chalk);color:#2b362f;padding:8px 14px;border-radius:10px;font-weight:700}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;display:none;align-items:flex-end}
+#sheet.open{display:flex}
+#sheet .box{background:var(--bg);border-top:3px solid var(--kraft);width:100%;max-width:640px;margin:0 auto;border-radius:20px 20px 0 0;padding:16px;max-height:88vh;overflow:auto}
+.sheet-h{font:400 26px "Ma Shan Zheng",cursive}
+.progress{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}
+.progress i{display:block;height:100%;background:var(--green);transition:width .2s}
+.progress i.over{background:var(--chalk)}
+.bowls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.bowls span{background:var(--card);border-radius:10px;padding:4px 10px;font-size:14px;display:flex;align-items:center;gap:6px}
+.show{border:2px dashed var(--chalk);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;color:var(--chalk)}
+textarea{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;font:inherit;resize:vertical;min-height:64px}
+.ai-out{white-space:pre-wrap;margin-top:10px;font-size:15px}
+footer{padding:8px 16px 16px;color:var(--mute);font-size:12px;text-align:center}
+
+.selhead{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:8px}
+.selhead h2{margin:0}
+.seltot{text-align:right;line-height:1.2}
+.seltot b{display:block;font:400 22px "Ma Shan Zheng",cursive;color:var(--chalk)}
+.seltot span{display:inline-block;max-width:150px;font-size:11px;background:var(--chalk);color:#2b362f;font-weight:700;border-radius:6px;padding:1px 8px}
+.seltot span.hi{background:#e59a73}
+
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.mc{font-size:12px;border-radius:6px;padding:2px 8px;border:1px solid var(--line)}
+.mc.ok,.mc.plenty{background:rgba(139,196,138,.18);border-color:#8bc48a;color:#cfe9cd}
+.mc.low{background:rgba(242,212,121,.15);border-color:var(--chalk);color:var(--chalk)}
+.mc.high{background:rgba(229,154,115,.18);border-color:#e59a73;color:#f2c1a6}
+.mx{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 10px}
+.mxh{font:400 19px "Ma Shan Zheng",cursive;color:var(--chalk);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.mxh span{font:400 12px "Noto Sans SC";color:var(--mute)}
+.mxr{margin-bottom:8px}
+.mxl{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.mxl b{font-size:16px}
+.mxl em{font-style:normal;font-size:12px;margin-left:auto}
+.mxl em.ok,.mxl em.plenty{color:#8bc48a}.mxl em.low{color:var(--chalk)}.mxl em.high{color:#e59a73}
+.mxt{position:relative;height:10px;background:rgba(0,0,0,.25);border-radius:5px;margin:3px 0 2px;overflow:hidden}
+.mxt i{position:absolute;top:0;bottom:0;display:block}
+.mxt .band{background:rgba(244,241,232,.22);border-left:2px solid rgba(244,241,232,.5);border-right:2px solid rgba(244,241,232,.5)}
+.mxt .fill{left:0;border-radius:5px;opacity:.95}
+.mxt .fill.ok,.mxt .fill.plenty{background:#8bc48a}.mxt .fill.low{background:var(--chalk)}.mxt .fill.high{background:#e59a73}
+.mxs{font-size:11px;color:var(--mute)}
+.adv{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}
+.adv li{margin:2px 0}
+.seltot{display:none!important}
+
+.selchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.selchip{font:inherit;font-size:12px;background:rgba(244,241,232,.1);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer}
+.selclear{font:inherit;font-size:12px;background:transparent;color:var(--mute);border:0;text-decoration:underline;cursor:pointer;margin-left:auto}
+
+.mxf{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.mxf b{font:400 30px "Ma Shan Zheng",cursive;color:var(--chalk)}
+
+.adv li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.addon{flex:none;font:inherit;font-size:12px;font-weight:700;background:var(--chalk);color:#2b362f;border:0;border-radius:999px;padding:3px 10px;cursor:pointer}
+
+.art{display:inline-block;flex:none;line-height:0}
+.art svg{display:block;width:100%;height:100%}
+.trayw{margin:12px 0 4px}
+.tray{position:relative;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;min-height:130px;padding:16px 12px;border:4px solid #1b1a18;border-radius:20px;background:repeating-linear-gradient(90deg,#b98557 0 16px,#ad7b4e 16px 17px);box-shadow:inset 0 0 0 4px #d9b27c,0 6px 0 rgba(0,0,0,.3)}
+.tray::before,.tray::after{content:"";position:absolute;top:50%;width:12px;height:42px;margin-top:-21px;background:#1b1a18;border-radius:8px}
+.tray::before{left:-10px}.tray::after{right:-10px}
+.tb{filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.total.big{align-items:baseline;justify-content:space-between;border-top:2px dashed var(--line);padding-top:8px}
+.total.big b{font-size:40px}
+.dish .nm{font-size:16px}
+.total.big{margin-bottom:12px}.total.big .note{align-self:center}
+
+/* 大托盘：多排网格，橙色塑料托盘 + 浅粉内底 */
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 4px;justify-items:center;align-items:center;min-height:210px;padding:14px 10px;border:4px solid #1b1a18;border-radius:18px;background:#f8dcd6;box-shadow:inset 0 0 0 7px #f4743b,inset 0 0 0 9px #1b1a18,0 6px 0 rgba(0,0,0,.3)}
+.tray::before,.tray::after{display:none}
+.tray .tb{display:flex;justify-content:center;align-items:center}
+.tray .tb.pot{grid-column:span 2}
+/* 按实拍托盘比例：横向托盘，碗大而紧凑，不随屏幕拉宽 */
+.trayw{max-width:440px;margin:12px auto 4px}
+.tray{min-height:0;gap:2px;padding:10px 8px;align-content:center;align-items:center}
+.tray .tb{width:100%}
+.tray .tb .art{width:100%!important;height:auto!important;aspect-ratio:1}
+.tray .tb.pot .art{width:60%!important}
+
+.tray .tb{position:relative;container-type:inline-size}
+.tbn{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:92%;padding:2px 8px;border-radius:999px;background:#fffaf0;border:2px solid #1b1a18;color:#1b1a18;font-weight:700;font-size:max(11px,9.5cqw);line-height:1.2;text-align:center;white-space:nowrap}
+.tray .tb.pot .tbn{bottom:8%}
+.tray .tb.pot .tbn{font-size:12px;bottom:6%}
+</style>
+</head>
+<body>
+<header>
+  <h1>妈妈手小碗菜</h1>
+  <p class="sub">点菜小助手 · 告诉我你的情况，帮你搭一份刚好的</p>
+  <div class="rule" id="rule"></div>
+</header>
+<main>
+  <section>
+    <h2>① 你现在是什么情况？</h2>
+    <div class="chips" id="scenes"></div>
+    <p class="note" id="sceneNote"></p>
+  </section>
+
+  <section id="goalSec">
+    <h2>② 这一餐想怎么吃？</h2>
+    <div class="panel">
+      <div class="row"><div class="target"><span id="tVal">550</span> <small>kcal</small></div><div class="note" id="tHint"></div></div>
+      <input type="range" id="target" min="250" max="1000" step="10" value="550" aria-label="目标热量">
+      <div class="note" id="macroGoal" style="margin-top:8px"></div>
+      <div class="chips" style="margin-top:10px">
+        <button class="chip sm" id="noSpicy" aria-pressed="false">不吃辣</button>
+        <button class="chip sm" id="noFried" aria-pressed="false">不吃炸的</button>
+        <button class="chip sm" id="budget" aria-pressed="false">预算 ≤ S$9</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>③ 为你搭配</h2>
+    <div id="results"></div>
+  </section>
+
+  <section>
+    <div class="selhead"><h2>④ 自己点 · 看营养和钱</h2><div class="seltot" id="selTot" hidden><b id="selK"></b><span id="selH"></span></div></div>
+    <div id="mxCard"></div>
+    <div class="tabs chips" id="tabs"></div>
+    <div class="panel" id="menuList"></div>
+  </section>
+
+  <section id="aiSec" hidden>
+    <h2>⑤ 还有特别要求？问问 AI</h2>
+    <div class="panel">
+      <textarea id="aiQ" placeholder="例如：我刚跑完步，有点上火，想吃清淡点，不要太贵"></textarea>
+      <div class="row" style="margin-top:8px"><span class="note">AI 只会从本店菜单里推荐</span><button class="primary" id="aiGo">问一下</button></div>
+      <div class="ai-out" id="aiOut"></div>
+    </div>
+  </section>
+</main>
+<footer>热量与营养为按常见做法估算的参考值，实际以出品为准。<br>菜名、碗色与价格待店家核对。</footer>
+
+<div id="trayBar" role="button" tabindex="0"><div><div style="font-size:12px;opacity:.7">我的餐盘</div><b id="trayKcal">0 kcal</b> <span id="trayMeta" style="opacity:.8;font-size:13px"></span></div><div class="go">查看</div></div>
+<div id="sheet"><div class="box" id="sheetBox"></div></div>
+<script id="menudata" type="application/json">{"_说明": "店家只改这个文件：tiers 是碗的颜色和价格（按颜色算钱），items 是菜。tier 填 a/b/c；主食、汤、小锅、饮品直接写 price。热量/营养为估算值（每小碗），请按实际核对。菜名、碗色、价格均待店家确认。", "tiers": [{"id": "a", "name": "蓝白碗", "color": "#6f9bd1", "price": 1.99}, {"id": "b", "name": "粉色碗", "color": "#f0a8b8", "price": 2.99}, {"id": "c", "name": "陶土碗", "color": "#b98557", "price": 3.99}], "items": [{"id": "s1", "name": "白饭 一碗", "cat": "staple", "portion": "约150g · $1 无限续", "kcal": 200, "p": 4, "c": 44, "f": 0.5, "price": 1.0, "tags": ["filling"]}, {"id": "s2", "name": "白饭 少饭", "cat": "staple", "portion": "约80g · $1 无限续", "kcal": 105, "p": 2, "c": 23, "f": 0.3, "price": 1.0, "tags": []}, {"id": "m1", "name": "虾仁蒸蛋", "cat": "protein", "tier": "b", "portion": "1碗", "kcal": 130, "p": 14, "c": 3, "f": 7, "tags": ["light"]}, {"id": "m2", "name": "卤鸡腿(含卤蛋)", "cat": "protein", "tier": "c", "portion": "1只+蛋", "kcal": 300, "p": 28, "c": 3, "f": 18, "tags": ["filling"]}, {"id": "m3", "name": "肉末豆腐", "cat": "protein", "tier": "b", "portion": "1碗", "kcal": 180, "p": 12, "c": 8, "f": 12, "tags": ["filling"]}, {"id": "m4", "name": "红烧豆腐", "cat": "protein", "tier": "a", "portion": "1碗", "kcal": 150, "p": 10, "c": 8, "f": 9, "tags": ["filling"]}, {"id": "m5", "name": "炒蛋", "cat": "protein", "tier": "a", "portion": "1碗(2蛋)", "kcal": 170, "p": 12, "c": 2, "f": 13, "tags": ["filling"]}, {"id": "m6", "name": "虎皮青椒肉丝", "cat": "protein", "tier": "b", "portion": "1碗", "kcal": 170, "p": 10, "c": 8, "f": 11, "tags": ["spicy"]}, {"id": "m7", "name": "粉蒸排骨", "cat": "protein", "tier": "c", "portion": "1碗", "kcal": 260, "p": 16, "c": 6, "f": 19, "tags": ["spicy"]}, {"id": "m8", "name": "糖醋酥鸡", "cat": "protein", "tier": "c", "portion": "1碗", "kcal": 290, "p": 14, "c": 22, "f": 16, "tags": ["fried"]}, {"id": "m9", "name": "红烧肉", "cat": "protein", "tier": "c", "portion": "1碗", "kcal": 300, "p": 14, "c": 10, "f": 22, "tags": []}, {"id": "m10", "name": "东坡肉", "cat": "protein", "tier": "c", "portion": "1碗", "kcal": 340, "p": 10, "c": 10, "f": 30, "tags": []}, {"id": "m11", "name": "红烧猪蹄", "cat": "protein", "tier": "c", "portion": "1碗", "kcal": 320, "p": 20, "c": 4, "f": 25, "tags": []}, {"id": "v1", "name": "番茄炒蛋", "cat": "veg", "tier": "a", "portion": "1碗", "kcal": 140, "p": 7, "c": 7, "f": 9, "tags": ["light"]}, {"id": "v2", "name": "腐竹白菜", "cat": "veg", "tier": "a", "portion": "1碗", "kcal": 120, "p": 6, "c": 8, "f": 7, "tags": ["light", "filling"]}, {"id": "v3", "name": "木耳腐竹", "cat": "veg", "tier": "a", "portion": "1碗", "kcal": 110, "p": 6, "c": 7, "f": 6, "tags": ["light"]}, {"id": "v4", "name": "干锅花菜", "cat": "veg", "tier": "b", "portion": "1碗", "kcal": 170, "p": 5, "c": 10, "f": 12, "tags": ["spicy"]}, {"id": "v5", "name": "鱼香茄子", "cat": "veg", "tier": "b", "portion": "1碗", "kcal": 190, "p": 5, "c": 14, "f": 13, "tags": ["spicy"]}, {"id": "v6", "name": "香菇青菜", "cat": "veg", "tier": "a", "portion": "1碗", "kcal": 90, "p": 3, "c": 8, "f": 5, "tags": ["light"]}, {"id": "t1", "name": "菌菇清汤", "cat": "soup", "portion": "1碗 · 免费", "kcal": 30, "p": 3, "c": 4, "f": 1, "price": 0, "tags": ["light"]}, {"id": "h1", "name": "菌菇豆腐清汤锅", "cat": "pot", "portion": "小锅·2人", "serves": 2, "kcal": 340, "p": 22, "c": 32, "f": 14, "price": 9.99, "tags": ["light"]}, {"id": "h2", "name": "海鲜豆腐锅", "cat": "pot", "portion": "小锅·2人", "serves": 2, "kcal": 420, "p": 40, "c": 30, "f": 16, "price": 9.99, "tags": ["light"]}, {"id": "h3", "name": "番茄牛肉锅", "cat": "pot", "portion": "小锅·2人", "serves": 2, "kcal": 530, "p": 38, "c": 40, "f": 24, "price": 9.99, "tags": []}, {"id": "h4", "name": "麻辣锅", "cat": "pot", "portion": "小锅·2人", "serves": 2, "kcal": 690, "p": 32, "c": 36, "f": 46, "price": 9.99, "tags": ["spicy"]}, {"id": "d1", "name": "冰粉撞奶", "cat": "drink", "portion": "1杯", "kcal": 260, "p": 5, "c": 42, "f": 8, "price": 2.9, "tags": []}, {"id": "d2", "name": "水果冰粉", "cat": "drink", "portion": "1碗", "kcal": 220, "p": 3, "c": 48, "f": 2, "price": 4.5, "tags": []}]}</script>
+<script>// 每道菜的小插画（俯视图，SVG）。碗的颜色就是价格档的颜色。
+// 菜单里新增菜时，在 CONTENT 里按菜的 id 加一段画法即可；没写的会显示成一个空碗。
+(function () {
+  const INK = '#1b1a18';
+  const f = (n) => +n.toFixed(1);
+  const ell = (x, y, rx, ry, fill, rot = 0, sw = 2) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${INK}" stroke-width="${sw}" transform="rotate(${rot} ${f(x)} ${f(y)})"/>`;
+  const rect = (x, y, w, h, fill, rot = 0, sw = 2) => `<rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${w}" height="${h}" rx="2" fill="${fill}" stroke="${INK}" stroke-width="${sw}" transform="rotate(${rot} ${f(x)} ${f(y)})"/>`;
+  const circ = (x, y, r, fill, sw = 2) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="${sw}"/>`;
+  const dot = (x, y, r, fill) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${fill}"/>`;
+  // 黄金角均匀撒点：第 i 个点（共 n 个），落在半径 rmax 的圆盘内
+  const P = (i, n, rmax, off = 0) => { const a = i * 2.4 + off, r = rmax * Math.sqrt((i + 0.5) / n); return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; };
+  const many = (n, rmax, off, fn) => Array.from({ length: n }, (_, i) => { const [x, y] = P(i, n, rmax, off); return fn(x, y, i); }).join('');
+  const broccoli = (x, y) => circ(x - 4, y, 5, '#3f8f3a') + circ(x + 3, y - 3, 5, '#4fa14a') + circ(x + 3, y + 4, 4.5, '#3f8f3a');
+  const scallion = (n, off) => many(n, 26, off, (x, y, i) => rect(x, y, 4, 1.8, '#5ab04f', i * 47, 0.8));
+  const mince = (n, off, c = '#4a2410') => many(n, 28, off, (x, y) => dot(x, y, 1.6, c));
+  const chiliRing = (x, y) => circ(x, y, 3, '#d9432b', 1.5) + dot(x, y, 1, '#f7d7c4');
+
+  // 每道菜： [汤汁/底色, 画法]
+  const CONTENT = {
+    m1: ['#f5dd8a', () => many(3, 17, 0.5, (x, y, i) => ell(x, y, 8, 4.5, '#f0987a', i * 70 + 20) + circ(x + 6, y - 2, 2, '#f0987a', 1.2)) + scallion(9, 1) + many(5, 28, 2, (x, y) => dot(x, y, 1.7, '#e8873a'))],
+    m2: ['#7a3d1c', () => ell(45, 54, 17, 10, '#a85a2a', -35) + rect(31, 67, 7, 4, '#f4f1e8', -35, 1.5) + ell(64, 37, 10, 12, '#e6c88f') + circ(64, 37, 4.5, '#f2b84a', 1.5) + broccoli(64, 66)],
+    m3: ['#8a4a22', () => many(4, 17, 0.3, (x, y, i) => rect(x, y, 11, 11, '#d9a95b', i * 23)) + mince(16, 1) + many(3, 28, 2, (x, y) => chiliRing(x, y))],
+    m4: ['#7a3a1a', () => many(3, 16, 0.8, (x, y, i) => rect(x, y, 17, 10, '#c98a3d', i * 50 + 10)) + many(3, 27, 3, (x, y) => chiliRing(x, y))],
+    m5: ['#fff3c4', () => many(7, 24, 0.4, (x, y, i) => ell(x, y, 9, 6, '#f6d14a', i * 37))],
+    m6: ['#6a3a1e', () => many(3, 16, 0.2, (x, y, i) => ell(x, y, 14, 4.5, '#3f8f3a', i * 60 - 20)) + many(6, 25, 1, (x, y, i) => rect(x, y, 12, 3, '#b0703a', i * 55))],
+    m7: ['#e8dcc0', () => many(4, 18, 0.6, (x, y, i) => ell(x, y, 11, 7, '#c9a27a', i * 45) + dot(x, y, 2.2, '#f4f1e8')) + many(3, 27, 2.5, (x, y) => chiliRing(x, y))],
+    m8: ['#c4551f', () => many(6, 24, 0.5, (x, y) => circ(x, y, 7, '#e8a24a')) + many(14, 26, 2, (x, y, i) => ell(x, y, 1.6, 0.9, '#fffdf4', i * 40, 0.1)) + many(3, 28, 4, (x, y, i) => rect(x, y, 5, 5, '#3f8f3a', i * 30, 1))],
+    m9: ['#6b2f12', () => many(5, 22, 0.1, (x, y, i) => rect(x, y, 13, 13, '#b5622e', i * 27) + rect(x, y, 13, 3.5, '#e8c9a0', i * 27, 0.6))],
+    m10: ['#7a3a14', () => [[40, 42, 10], [58, 44, -8], [48, 61, 5]].map(([x, y, r]) => rect(x, y, 18, 18, '#c06a30', r) + rect(x, y, 18, 4, '#e8c9a0', r, 0.6)).join('') + broccoli(67, 66)],
+    m11: ['#7a3a14', () => ell(47, 50, 23, 14, '#b96a34', -20) + ell(35, 61, 8, 6, '#d89a63', -20, 1.5) + circ(27, 67, 4, '#f4f1e8') + broccoli(66, 34) + broccoli(68, 50)],
+    v1: ['#ffe9a8', () => many(5, 23, 0.3, (x, y, i) => ell(x, y, 9, 6, '#f6d14a', i * 41)) + many(5, 26, 2, (x, y, i) => ell(x, y, 7, 4.5, '#d9432b', i * 62)) + scallion(8, 1)],
+    v2: ['#f1ecd0', () => many(5, 21, 0.2, (x, y, i) => ell(x, y, 13, 7, i % 2 ? '#d7e49a' : '#b9d06e', i * 36)) + many(4, 20, 2, (x, y, i) => rect(x, y, 16, 4, '#e8d3a0', i * 47 + 20))],
+    v3: ['#efe6c8', () => many(5, 22, 0.6, (x, y, i) => ell(x, y, 8, 6, '#2a2623', i * 50)) + many(3, 20, 2, (x, y, i) => rect(x, y, 16, 4, '#e8d3a0', i * 60)) + many(4, 27, 1, (x, y) => circ(x, y, 3.5, '#e8873a'))],
+    v4: ['#6d3b1d', () => many(4, 20, 0.2, (x, y) => circ(x - 4, y, 6, '#f1e7cf') + circ(x + 4, y - 2, 5.5, '#f1e7cf') + circ(x, y + 5, 5, '#f1e7cf')) + many(3, 28, 2, (x, y, i) => ell(x, y, 7, 2.2, '#c0392b', i * 60)) + many(4, 27, 1, (x, y, i) => rect(x, y, 5, 4, '#a35a2a', i * 40, 1))],
+    v5: ['#7b3320', () => many(6, 22, 0.4, (x, y, i) => rect(x, y, 17, 6, '#6b3b8c', i * 33) + rect(x, y, 14, 1.6, '#c9a8dd', i * 33, 0.1)) + scallion(7, 2) + mince(8, 3, '#3a1a0c')],
+    v6: ['#e7efc9', () => many(4, 20, 0.5, (x, y, i) => ell(x, y, 12, 7, '#4fa14a', i * 50)) + many(3, 22, 2, (x, y) => circ(x, y, 7, '#8a5a35') + `<path d="M${f(x - 4)} ${f(y)}h8M${f(x)} ${f(y - 4)}v8" stroke="#f4f1e8" stroke-width="1.4"/>`)],
+    s1: ['#fffdf4', () => circ(50, 50, 25, '#fffdf4', 2.5) + many(22, 21, 0.3, (x, y, i) => ell(x, y, 2.6, 1.1, '#d9d2bd', i * 53, 0.1))],
+    s2: ['#fffdf4', () => circ(50, 50, 16, '#fffdf4', 2.5) + many(12, 13, 0.3, (x, y, i) => ell(x, y, 2.6, 1.1, '#d9d2bd', i * 53, 0.1))],
+    t1: ['#f0d9a0', () => many(4, 22, 0.4, (x, y) => circ(x, y, 3.8, '#e8873a')) + many(3, 18, 2, (x, y) => circ(x, y, 6, '#c9a27a')) + many(3, 26, 1, (x, y, i) => rect(x, y, 10, 4, '#e8d9a0', i * 60))],
+    h1: ['#f0d9a0', () => many(4, 20, 0.3, (x, y) => circ(x, y, 6.5, '#c9a27a')) + many(3, 22, 2, (x, y, i) => rect(x, y, 11, 11, '#fffdf4', i * 25)) + many(3, 27, 1, (x, y, i) => ell(x, y, 10, 5, '#5ab04f', i * 70))],
+    h2: ['#e8c27a', () => many(3, 18, 0.5, (x, y, i) => ell(x, y, 9, 5, '#f0987a', i * 80)) + many(3, 22, 2, (x, y, i) => rect(x, y, 10, 10, '#fffdf4', i * 25)) + many(3, 27, 1, (x, y, i) => ell(x, y, 10, 5, '#5ab04f', i * 70))],
+    h3: ['#d9532b', () => many(4, 20, 0.3, (x, y, i) => ell(x, y, 11, 6, '#b84a3a', i * 50)) + many(3, 26, 1, (x, y, i) => ell(x, y, 7, 4.5, '#f4c0a0', i * 62)) + many(3, 27, 2.5, (x, y, i) => ell(x, y, 10, 5, '#5ab04f', i * 70))],
+    h4: ['#b8301c', () => many(14, 28, 0.3, (x, y) => dot(x, y, 2.4, '#4a0f08')) + many(4, 19, 1, (x, y, i) => ell(x, y, 10, 5, '#d98a6a', i * 50)) + many(3, 22, 2.5, (x, y, i) => rect(x, y, 10, 10, '#f5e9d0', i * 25))],
+    d1: ['#d8c7ee', () => ell(46, 46, 20, 9, '#fffdf4', -25, 1.5) + many(5, 24, 1, (x, y) => circ(x, y, 3.4, '#d9432b', 1.5)) + many(3, 18, 3, (x, y) => dot(x, y, 2.2, '#6fbf6a'))],
+    d2: ['#fffdf4', () => many(4, 22, 0.2, (x, y) => circ(x, y, 7, '#f5b73a')) + many(4, 24, 1.5, (x, y) => circ(x, y, 5.5, '#d9432b')) + many(3, 22, 3, (x, y) => circ(x, y, 5, '#8bc34a')) + many(5, 28, 2, (x, y) => dot(x, y, 2.4, '#5a3d9a'))]
+  };
+
+  let uid = 0;
+  window.dishArt = function (item, px) {
+    const id = 'ca' + (++uid);
+    const def = CONTENT[item.id];
+    const bg = def ? def[0] : '#efe3c8';
+    const body = def ? def[1]() : '';
+    const isPot = item.cat === 'pot', isDrink = item.cat === 'drink';
+    const tierColor = item.tier && window.__TIERS && window.__TIERS[item.tier] ? window.__TIERS[item.tier].color : null;
+    const outer = isPot ? '#2a2623' : isDrink ? '#efe9dc' : tierColor || '#f4f1e8';
+    const handles = isPot ? `<rect x="1" y="43" width="12" height="14" rx="5" fill="${INK}"/><rect x="87" y="43" width="12" height="14" rx="5" fill="${INK}"/>` : '';
+    const svg = `<svg viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="35"/></clipPath></defs>${handles}
+<circle cx="50" cy="50" r="46" fill="${outer}" stroke="${INK}" stroke-width="5"/>
+<circle cx="50" cy="50" r="36" fill="${bg}" stroke="${INK}" stroke-width="2.5"/>
+<g clip-path="url(#${id})">${body}</g>
+<path d="M17 36A36 36 0 0 1 38 16" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+    const s = document.createElement('span');
+    s.className = 'art';
+    s.style.width = s.style.height = px + 'px';
+    s.innerHTML = svg; // 内容全部由本文件生成，不含用户输入
+    return s;
+  };
+})();
+</script>
+<script>// 妈妈手小碗菜 · 点菜小助手
+// 菜单、碗色价格都在 menu.json，店家改数据即可，不用动这里。
+
+const SCENES = {
+  postgym: { label: '💪 健身后', target: 550, wP: 3, wF: 0.8, fill: 6, price: 0.3,
+    note: '练完需要蛋白质修复肌肉 + 适量主食补能量：优先高蛋白、少油，主食吃一碗。' },
+  fatloss: { label: '🥗 减脂控卡', target: 420, wP: 2, wF: 1.3, fill: 12, price: 0.3,
+    note: '热量低但要吃得饱：优先蔬菜、豆腐、蛋，少油少炸，白饭可以选少饭。' },
+  bulk: { label: '🍗 增肌增重', target: 800, wP: 2.5, wF: 0.3, fill: 4, price: 0.2,
+    note: '热量够、蛋白质足，可以多加一份肉。' },
+  light: { label: '🍵 清淡养胃', target: 500, wP: 1, wF: 1, fill: 4, light: 10, price: 0.3,
+    note: '少油少辣、口味清淡，好消化。' },
+  quick: { label: '⚡ 午休快吃', target: 600, wP: 1, wF: 0.5, fill: 3, price: 1,
+    note: '吃得饱、不贵、选择简单。' },
+  hotpot: { label: '🍲 小火锅', target: 0, pot: true,
+    note: '一小锅两人吃，下面按“每人”热量排好了，想吃清爽还是吃得过瘾自己选。' }
+};
+
+let MENU = [], TIERS = {}, BY_ID = {};
+const state = { scene: 'postgym', target: 550, noSpicy: false, noFried: false, budget: false, tab: 'protein', tray: {}, seed: 0 };
+
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return e;
+}
+const r0 = (n) => Math.round(n);
+const money = (n) => 'S$' + n.toFixed(2).replace(/\.00$/, '');
+const priceOf = (i) => (i.tier ? TIERS[i.tier].price : i.price || 0);
+const dot = (i) => (i.tier ? el('span', { class: 'dot', style: `background:${TIERS[i.tier].color}`, title: TIERS[i.tier].name }) : null);
+
+/* ---------- 搭配算法 ---------- */
+function allowed(it) {
+  if (state.noSpicy && it.tags.includes('spicy')) return false;
+  if (state.noFried && it.tags.includes('fried')) return false;
+  return true;
+}
+// 每顿饭三大营养的参考范围（克）：[下限, 上限]。运动人群更看重蛋白质和碳水。
+const MACROS = {
+  postgym: { p: [30, 45], c: [50, 90], f: [0, 25] },
+  fatloss: { p: [25, 40], c: [30, 60], f: [0, 18] },
+  bulk:    { p: [40, 65], c: [90, 140], f: [0, 40] },
+  light:   { p: [20, 35], c: [50, 90], f: [0, 25] },
+  quick:   { p: [20, 40], c: [50, 100], f: [0, 30] }
+};
+const macroRange = () => MACROS[state.scene] || MACROS.quick;
+function macroStatus(t) {
+  const R = macroRange();
+  const MSG = { p: { low: '蛋白质不够', ok: '蛋白质充足', plenty: '蛋白质很足' }, c: { low: '碳水偏少', ok: '碳水合适', plenty: '能量充足' }, f: { ok: '脂肪合适', high: '脂肪偏高' } };
+  return [['p', '蛋白质'], ['c', '碳水']].map(([k, name]) => {
+    const [lo, hi] = R[k], v = t[k];
+    const st = v < lo ? 'low' : v > hi ? (k === 'f' ? 'high' : 'plenty') : 'ok';
+    return { k, name, v, lo, hi, st, msg: MSG[k][st] };
+  });
+}
+function bestProteinId() {
+  const have = new Set(Object.keys(state.tray));
+  const c = MENU.filter((i) => i.cat === 'protein' && allowed(i) && !have.has(i.id) && i.p >= 10)
+    .sort((a, b) => b.p / b.kcal - a.p / a.kcal)[0];
+  return c ? c.id : null;
+}
+function macroAdvice(t) {
+  const [p, c] = macroStatus(t), adv = [];
+  if (p.st === 'low') {
+    const it = BY_ID[bestProteinId()];
+    adv.push({ text: `蛋白质还差约 ${r0(p.lo - p.v)}g，可以加一份${it ? it.name : '蛋或豆腐'}`, id: it && it.id });
+  }
+  if (c.st === 'low') adv.push({ text: '碳水偏少，加一碗白饭（可以续）补能量', id: 's1' });
+  if (!adv.length) adv.push({ text: '蛋白质和碳水都够了，吃得放心' });
+  return adv;
+}
+const addPrice = (i) => (priceOf(i) === 0 ? '免费' : '+' + money(priceOf(i)));
+function macroChips(t) {
+  return el('div', { class: 'mchips' }, macroStatus(t).map((s) => el('span', { class: 'mc ' + s.st }, `${s.name} ${r0(s.v)}g · ${s.msg}`)));
+}
+function macroCard(t, pot) {
+  const rows = macroStatus(t).map((s) => {
+    const max = Math.max(s.hi * 1.35, s.v * 1.05, 1);
+    const band = s.k === 'f' ? `left:0;width:${s.hi / max * 100}%` : `left:${s.lo / max * 100}%;width:${(s.hi - s.lo) / max * 100}%`;
+    return el('div', { class: 'mxr' },
+      el('div', { class: 'mxl' }, s.name, el('b', {}, `${r0(s.v)}g`), el('em', { class: s.st }, s.msg)),
+      el('div', { class: 'mxt' }, el('i', { class: 'band', style: band }), el('i', { class: 'fill ' + s.st, style: `width:${Math.min(100, s.v / max * 100)}%` })),
+      el('div', { class: 'mxs' }, s.k === 'f' ? `参考：不超过 ${s.hi}g` : `参考：${s.lo}–${s.hi}g`));
+  });
+  return el('div', { class: 'mx' },
+    el('div', { class: 'mxh' }, '蛋白质 · 碳水', el('span', {}, `约 ${r0(t.kcal)} kcal${pot ? ' · 小锅按每人一半算' : ''}`)),
+    rows, el('ul', { class: 'adv' }, macroAdvice(t).map((x) => el('li', {}, x.text, x.id && BY_ID[x.id] ? el('button', { class: 'addon', onclick: () => change(x.id, 1) }, `+ 加一份 ${addPrice(BY_ID[x.id])}`) : null))));
+}
+function sum(items) {
+  return items.reduce((a, i) => ({ kcal: a.kcal + i.kcal, p: a.p + i.p, c: a.c + i.c, f: a.f + i.f, price: a.price + priceOf(i) }),
+    { kcal: 0, p: 0, c: 0, f: 0, price: 0 });
+}
+function score(items, S) {
+  const t = sum(items);
+  const R = macroRange();
+  const pen = (v, lo, hi, wl, wh) => (v < lo ? (lo - v) * wl : v > hi ? (v - hi) * wh : 0);
+  let s = -Math.abs(t.kcal - state.target) * 0.1 - S.price * t.price
+    - pen(t.p, R.p[0], R.p[1], 6, 0.3) - pen(t.c, R.c[0], R.c[1], 1.2, 0.4) - pen(t.f, 0, R.f[1], 0, 0.4);
+  for (const i of items) {
+    if (i.tags.includes('filling')) s += S.fill;
+    if (i.tags.includes('light')) s += S.light || 0;
+  }
+  if (items.filter((i) => i.cat === 'veg').length >= 2) s += 10;
+  return s;
+}
+function buildCombos() {
+  const S = SCENES[state.scene];
+  const maxPrice = state.budget ? 9 : 99;
+  const ok = MENU.filter(allowed);
+  const staples = [null, ...ok.filter((i) => i.cat === 'staple')];
+  const soup = ok.find((i) => i.cat === 'soup');
+  const prot = ok.filter((i) => i.cat === 'protein');
+  const veg = ok.filter((i) => i.cat === 'veg');
+  const vegSets = [];
+  for (let a = 0; a < veg.length; a++) { vegSets.push([veg[a]]); for (let b = a + 1; b < veg.length; b++) vegSets.push([veg[a], veg[b]]); }
+  // 荤菜可以选 1 份或 2 份（运动后常常需要更多蛋白质）；同一个主荤菜只留最高分，保证三个方案各不相同
+  const protSets = prot.map((p) => [p]);
+  for (let a = 0; a < prot.length; a++) for (let b = a + 1; b < prot.length; b++) protSets.push([prot[a], prot[b]]);
+  const best = new Map();
+  for (const st of staples) for (const ps of protSets) for (const vs of vegSets) {
+    const items = [st, ...ps, ...vs, soup].filter(Boolean);
+    if (items.length > 7 || sum(items).price > maxPrice) continue;
+    const sc = score(items, S);
+    const key = ps.map((p) => p.id).join('+');
+    const cur = best.get(ps[0].id);
+    if (!cur || sc > cur.sc) best.set(ps[0].id, { items, sc, key });
+  }
+  const all = [...best.values()].sort((a, b) => b.sc - a.sc);
+  const start = (state.seed % 3) * 3;
+  return all.slice(start, start + 3);
+}
+
+/* ---------- 渲染 ---------- */
+function macroBar(t) {
+  const kp = t.p * 4, kc = t.c * 4, kf = t.f * 9, tot = kp + kc + kf || 1;
+  return [
+    el('div', { class: 'bar' },
+      el('i', { style: `width:${kp / tot * 100}%;background:#f2d479` }),
+      el('i', { style: `width:${kc / tot * 100}%;background:#8bc48a` }),
+      el('i', { style: `width:${kf / tot * 100}%;background:#e59a73` })),
+    el('div', { class: 'legend' },
+      el('span', { style: '--col:#f2d479' }, `蛋白质 ${r0(t.p)}g`),
+      el('span', { style: '--col:#8bc48a' }, `碳水 ${r0(t.c)}g`),
+      el('span', { style: '--col:#e59a73' }, `脂肪 ${r0(t.f)}g`))
+  ];
+}
+function renderRule() {
+  const box = $('rule'); box.textContent = '';
+  const ts = Object.values(TIERS);
+  box.append(el('div', { class: 't' }, '一碗一价 · 按碗的颜色算钱'),
+    el('div', { class: 'tiers' }, ts.map((t) => el('div', { class: 'tr' }, el('span', { class: 'dot', style: `background:${t.color}` }), t.name, el('b', {}, money(t.price))))),
+    el('div', { class: 'ex' }, '白饭 $1 无限续 · 汤免费'));
+}
+function renderScenes() {
+  const box = $('scenes'); box.textContent = '';
+  for (const [k, s] of Object.entries(SCENES)) {
+    box.append(el('button', { class: 'chip', 'aria-pressed': String(state.scene === k), onclick: () => {
+      state.scene = k; state.seed = 0;
+      if (s.target) { state.target = s.target; $('target').value = s.target; }
+      renderAll();
+    } }, s.label));
+  }
+  $('sceneNote').textContent = SCENES[state.scene].note;
+}
+function kcalHint(k) {
+  return k < 400 ? '偏少，适合加餐/轻食' : k <= 650 ? '一顿正餐的常见范围' : k <= 900 ? '分量十足，吃得满足' : '热量较高，适合运动量大时';
+}
+function trayHint(k) {
+  return k < 400 ? '偏少，可以再加一碗菜或白饭' : kcalHint(k);
+}
+function renderGoal() {
+  $('goalSec').hidden = !!SCENES[state.scene].pot;
+  $('tVal').textContent = state.target;
+  $('tHint').textContent = kcalHint(state.target);
+  const R = macroRange();
+  $('macroGoal').textContent = `这一餐的搭配参考：蛋白质 ${R.p[0]}–${R.p[1]}g · 碳水 ${R.c[0]}–${R.c[1]}g`;
+  for (const k of ['noSpicy', 'noFried', 'budget']) $(k).setAttribute('aria-pressed', String(state[k]));
+}
+function badgesFor(t) {
+  const out = [];
+  if (t.p >= 25) out.push('高蛋白');
+  if (t.f <= 18) out.push('低脂');
+  if (Math.abs(t.kcal - state.target) <= 60) out.push('贴近目标');
+  return out;
+}
+function itemRow(i, q = 1) {
+  const free = priceOf(i) === 0;
+  return el('div', { class: 'item' },
+    el('div', { class: 'nmw' }, dishArt(i, 40), el('div', {}, i.name, el('div', { class: 'm' }, i.portion))),
+    el('div', { class: 'r2' }, `${i.kcal * q} kcal`, el('small', {}, i.tier ? TIERS[i.tier].name : free ? '免费' : '')));
+}
+function renderResults() {
+  const box = $('results'); box.textContent = '';
+  const S = SCENES[state.scene];
+  if (S.pot) return renderPots(box);
+  const combos = buildCombos();
+  if (!combos.length) { box.append(el('p', { class: 'note' }, '这个条件下没找到合适的搭配，放宽一下预算或忌口试试。')); return; }
+  combos.forEach((c, idx) => {
+    const t = sum(c.items), balanced = macroStatus(t).every((s) => s.st !== 'low' && s.st !== 'high');
+    box.append(el('div', { class: 'combo' },
+      el('h3', {}, `方案 ${'ABC'[idx]}`),
+      el('div', { class: 'badges' }, balanced ? el('span', { class: 'badge' }, '营养均衡') : null),
+      macroChips(t),
+      c.items.map((i) => itemRow(i)),
+      el('div', { class: 'note', style: 'margin-top:6px' }, `约 ${r0(t.kcal)} kcal`),
+      macroBar(t),
+      el('div', { style: 'margin-top:10px' }, el('button', { class: 'primary', onclick: () => {
+        state.tray = {}; c.items.forEach((i) => { state.tray[i.id] = 1; }); renderMenu(); renderTray(); openSheet();
+      } }, '就这份，放进餐盘'))));
+  });
+  box.append(el('button', { class: 'ghost', onclick: () => { state.seed++; renderResults(); } }, '换一批'));
+}
+function renderPots(box) {
+  const pots = MENU.filter((i) => i.cat === 'pot' && allowed(i)).sort((a, b) => a.kcal - b.kcal);
+  for (const p of pots) {
+    const per = { kcal: p.kcal / p.serves, p: p.p / p.serves, c: p.c / p.serves, f: p.f / p.serves };
+    box.append(el('div', { class: 'combo' },
+      el('h3', {}, p.name),
+      el('div', { class: 'item' }, el('div', {}, '每人约', el('div', { class: 'm' }, `整锅 ${p.kcal} kcal，${p.serves} 人分`)), el('div', { class: 'r2' }, `${r0(per.kcal)} kcal`)),
+      macroBar(per),
+      el('div', { class: 'total' }, el('span', { class: 'note' }, `${p.portion} · 不含主食`), el('b', {}, money(p.price))),
+      el('div', { style: 'margin-top:10px' }, el('button', { class: 'primary', onclick: () => { state.tray = { [p.id]: 1 }; renderMenu(); renderTray(); openSheet(); } }, '点这个锅'))));
+  }
+}
+const CATS = [['protein', '荤菜'], ['veg', '素菜'], ['staple', '白饭'], ['soup', '汤'], ['pot', '小火锅'], ['drink', '饮品']];
+function renderMenu() {
+  const tabs = $('tabs'); tabs.textContent = '';
+  for (const [k, n] of CATS) tabs.append(el('button', { class: 'chip sm', 'aria-pressed': String(state.tab === k), onclick: () => { state.tab = k; renderMenu(); } }, n));
+  const list = $('menuList'); list.textContent = '';
+  for (const i of MENU.filter((x) => x.cat === state.tab)) list.append(dishRow(i));
+}
+function dishRow(i) {
+  const q = state.tray[i.id] || 0;
+  const minus = q ? el('button', { 'aria-label': '减少', onclick: () => change(i.id, -1) }, '−') : null;
+  const pr = priceOf(i) === 0 ? '免费' : money(priceOf(i));
+  return el('div', { class: 'dish' },
+    el('div', { class: 'nmw' }, dishArt(i, 46), el('div', {}, el('div', { class: 'nm' }, i.name),
+      el('div', { class: 'm' }, `${i.portion} · ${i.kcal} kcal${i.serves ? '（整锅）' : ''} · 蛋白 ${i.p}g 脂肪 ${i.f}g · ${pr}${i.tier ? ' · ' + TIERS[i.tier].name : ''}`))),
+    el('div', { class: 'qty' }, minus, q ? el('span', {}, q) : null, el('button', { class: 'add', 'aria-label': '加一份', onclick: () => change(i.id, 1) }, '+')));
+}
+function change(id, d) {
+  const n = (state.tray[id] || 0) + d;
+  if (n <= 0) delete state.tray[id]; else state.tray[id] = n;
+  renderMenu(); renderTray(); if ($('sheet').classList.contains('open')) renderSheet();
+}
+function trayItems() { return Object.entries(state.tray).map(([id, q]) => ({ it: BY_ID[id], q })).filter((x) => x.it); }
+function trayTotal() {
+  const t = { kcal: 0, p: 0, c: 0, f: 0, price: 0, n: 0 };
+  for (const { it, q } of trayItems()) { t.kcal += it.kcal * q; t.p += it.p * q; t.c += it.c * q; t.f += it.f * q; t.price += priceOf(it) * q; t.n += q; }
+  return t;
+}
+function effMacro() {
+  const t = { kcal: 0, p: 0, c: 0, f: 0 };
+  for (const { it, q } of trayItems()) { const d = it.serves || 1; t.kcal += it.kcal * q / d; t.p += it.p * q / d; t.c += it.c * q / d; t.f += it.f * q / d; }
+  return t;
+}
+function renderTray() {
+  const t = trayTotal();
+  const em = effMacro();
+  $('trayKcal').textContent = t.n ? `已选 ${t.n} 样` : '还没选';
+  $('trayMeta').textContent = t.n ? `· 蛋白质 ${r0(em.p)}g · 碳水 ${r0(em.c)}g` : '';
+  const pot = trayItems().some(({ it }) => it.cat === 'pot');
+  $('selTot').hidden = !t.n;
+  const mx = $('mxCard'); mx.textContent = '';
+  if (t.n) {
+    const card = macroCard(effMacro(), pot);
+    const sel = el('div', { class: 'selchips' }, el('span', { class: 'note' }, '已选（点一下减一份）：'),
+      trayItems().map(({ it, q }) => el('button', { class: 'selchip', onclick: () => change(it.id, -1) }, `${it.name}${q > 1 ? ' ×' + q : ''}  ✕`)),
+      el('button', { class: 'selclear', onclick: () => { state.tray = {}; renderMenu(); renderTray(); } }, '清空'));
+    card.insertBefore(sel, card.children[1]);
+    card.append(el('div', { class: 'mxf' }, el('span', { class: 'note' }, '选好了就放进餐盘'),
+      el('button', { class: 'primary', onclick: openSheet }, '放入餐盘')));
+    mx.append(card);
+  }
+  if (t.n) {
+    $('selK').textContent = `已选 ${r0(t.kcal)} kcal`;
+    $('selH').textContent = pot ? '含整锅，按每人一半算更准' : trayHint(t.kcal);
+    $('selH').className = '';
+  }
+}
+function renderSheet() {
+  const t = trayTotal(), box = $('sheetBox'); box.textContent = '';
+  box.append(el('div', { class: 'row' }, el('div', { class: 'sheet-h' }, '我的餐盘'), el('button', { class: 'ghost', onclick: closeSheet }, '关闭')));
+  if (!t.n) { box.append(el('p', { class: 'note' }, '还没选菜。')); return; }
+  // 托盘：每一碗都是一幅小图
+  const tray = el('div', { class: 'tray' });
+  let shown = 0;
+  for (const { it, q } of trayItems()) for (let k = 0; k < q && shown < 12; k++, shown++) {
+    tray.append(el('div', { class: 'tb' + (it.cat === 'pot' ? ' pot' : '') }, dishArt(it, it.cat === 'pot' ? 112 : 96), el('span', { class: 'tbn' }, it.name)));
+  }
+  box.append(el('div', { class: 'trayw' }, tray));
+  // 托盘下方：菜名 + 总价
+  const names = el('div', { class: 'panel', style: 'margin:12px 0 8px' });
+  for (const { it, q } of trayItems()) {
+    names.append(el('div', { class: 'dish' },
+      el('div', { class: 'nm' }, it.name, q > 1 ? ` × ${q}` : ''),
+      el('div', { class: 'qty' }, el('button', { onclick: () => change(it.id, -1) }, '−'), el('span', {}, q), el('button', { class: 'add', onclick: () => change(it.id, 1) }, '+'))));
+  }
+  box.append(names);
+  box.append(el('div', { class: 'total big' }, el('span', { class: 'note' }, '合计'), el('b', {}, money(t.price))));
+  const byTier = {};
+  for (const { it, q } of trayItems()) if (it.tier) byTier[it.tier] = (byTier[it.tier] || 0) + q;
+  if (Object.keys(byTier).length) {
+    box.append(el('div', { class: 'note' }, '拿碗时按颜色挑：'),
+      el('div', { class: 'bowls' }, Object.entries(byTier).map(([k, n]) => el('span', {}, el('span', { class: 'dot', style: `background:${TIERS[k].color}` }), `${TIERS[k].name} × ${n}`))));
+  }
+  box.append(macroCard(effMacro(), trayItems().some(({ it }) => it.cat === 'pot')));
+  const extras = MENU.filter((i) => i.cat === 'drink' && !state.tray[i.id]);
+  if (extras.length) {
+    box.append(el('div', { class: 'note', style: 'margin-top:12px' }, '顺手加一份：'),
+      el('div', { class: 'chips', style: 'margin-top:6px' }, extras.map((i) =>
+        el('button', { class: 'chip sm', onclick: () => change(i.id, 1) }, `${i.name} ${addPrice(i)}`))));
+  }
+  box.append(el('div', { class: 'show' }, '到档口：按上面的颜色拿碗、选菜，柜台付款。白饭可以无限续，汤免费。'));
+}
+function openSheet() { renderSheet(); $('sheet').classList.add('open'); }
+function closeSheet() { $('sheet').classList.remove('open'); }
+
+function renderAll() { renderRule(); renderScenes(); renderGoal(); renderResults(); renderMenu(); renderTray(); }
+
+/* ---------- AI 问答（可用时才显示） ---------- */
+async function initAI() {
+  let sample = null;
+  try { sample = await window.claude?.use('sample'); } catch (e) { /* 不可用就不显示 */ }
+  if (!sample) return;
+  $('aiSec').hidden = false;
+  $('aiGo').addEventListener('click', async () => {
+    const q = $('aiQ').value.trim(); if (!q) return;
+    const out = $('aiOut'); out.textContent = '想一想……'; $('aiGo').disabled = true;
+    const tiers = Object.values(TIERS).map((t) => `${t.name} ${t.price}`).join('；');
+    const menu = MENU.map((i) => `${i.name}|${i.cat}|${i.portion}|${i.kcal}kcal|蛋白${i.p}g|脂肪${i.f}g|${i.tier ? TIERS[i.tier].name + ' S$' + TIERS[i.tier].price : 'S$' + i.price}|${i.tags.join(',')}`).join('\n');
+    const prompt = `你是“妈妈手小碗菜”档口的点菜助手。只能从下面菜单里推荐，不能编造菜品，热量用菜单里的数字相加，不要给医疗建议。\n价格规则：菜按碗的颜色算钱（${tiers}，单位新币），白饭 S$1 无限续，汤免费。\n回答用简体中文、口语、简短：先给一个推荐搭配（逐项列出，写明碗的颜色，给出蛋白质和碳水的大致克数，不要报总价），再用一句话说明理由。\n小火锅(pot)的热量是整锅，2人分。\n\n菜单（名称|类别|份量|热量|蛋白|脂肪|价格|标签）：\n${menu}\n\n顾客的要求：${q}`;
+    try {
+      const res = await sample(prompt, { cache: false, modelTier: 'default', onText: ({ text }) => { out.textContent = text; } });
+      out.textContent = res.text;
+    } catch (e) {
+      out.textContent = e && e.code === 'rate_limited' ? '问得有点频繁，稍后再试。' : '暂时没法回答，可以先用上面的搭配。';
+    } finally { $('aiGo').disabled = false; }
+  });
+}
+
+/* ---------- 启动 ---------- */
+function bind() {
+  $('target').addEventListener('input', (e) => { state.target = +e.target.value; state.seed = 0; renderGoal(); renderResults(); });
+  for (const k of ['noSpicy', 'noFried', 'budget']) $(k).addEventListener('click', () => { state[k] = !state[k]; state.seed = 0; renderGoal(); renderResults(); });
+  $('trayBar').addEventListener('click', openSheet);
+  $('trayBar').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') openSheet(); });
+  $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); });
+}
+async function boot(saved) {
+  Object.assign(state, saved || {});
+  const data = await JSON.parse(document.getElementById('menudata').textContent);
+  MENU = data.items;
+  TIERS = Object.fromEntries(data.tiers.map((t) => [t.id, t]));
+  window.__TIERS = TIERS;
+  BY_ID = Object.fromEntries(MENU.map((i) => [i.id, i]));
+  $('target').value = state.target;
+  bind(); renderAll(); initAI();
+  window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(state)));
+}
+const hot = window.claude?.hot;
+if (hot?.ready) hot.ready((d) => boot(d)); else boot(hot?.data ?? {});
+</script>
+</body>
+</html>
