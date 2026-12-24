@@ -569,7 +569,7 @@ function dishRow(i) {
     el('div', { class: 'nmw' }, dishArt(i, 46), el('div', {}, el('div', { class: 'nm' }, i.name),
       el('div', { class: 'm' }, i.orig
         ? (dishCount() >= 3 ? `已满 3 样菜 · 加 ${money(i.price)} 换一份（原价 ${money(i.orig)}）` : `再选 ${3 - dishCount()} 样菜，加 ${money(i.price)} 就能换（现价 ${money(i.orig)}）`)
-        : `${i.portion} · ${i.kcal} kcal${i.serves ? '（整锅）' : ''} · 蛋白 ${i.p}g 脂肪 ${i.f}g · ${pr}${i.tier ? ' · ' + TIERS[i.tier].name : ''}`))),
+        : `${i.portion} · ${i.kcal} kcal${i.serves ? '（整锅）' : ''} · 蛋白 ${i.p}g · 碳水 ${i.c}g · ${pr}${i.tier ? ' · ' + TIERS[i.tier].name : ''}`))),
     el('div', { class: 'qty' }, minus, q ? el('span', {}, q) : null, el('button', { class: 'add', 'aria-label': '加一份', onclick: () => change(i.id, 1) }, '+')));
 }
 function change(id, d) {
