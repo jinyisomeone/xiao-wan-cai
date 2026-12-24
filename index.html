@@ -164,55 +164,85 @@ footer{padding:8px 16px 16px;color:var(--mute);font-size:12px;text-align:center}
 .fcount{font-size:13px;color:var(--mute)}
 .fbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--chalk);background:transparent;color:var(--chalk);font-size:24px;line-height:1;cursor:pointer}
 .fbtn:disabled{opacity:.3}
+
+/* 首页入口 + 分页 */
+.view{display:none}.view.on{display:block}
+#trayBar[hidden]{display:none}
+.bigbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;width:100%;min-height:128px;margin:14px 0;padding:18px 22px;border-radius:20px;border:3px solid var(--chalk);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.bigbtn .bt{font:400 38px "Ma Shan Zheng",cursive;color:var(--chalk)}
+.bigbtn .bs{font-size:15px;color:var(--mute)}
+.bigbtn.alt{border-color:var(--kraft)}.bigbtn.alt .bt{color:var(--kraft)}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.back{background:none;border:0;color:var(--chalk);font:inherit;font-size:16px;padding:8px 0;margin-bottom:4px;cursor:pointer}
+details.adjust summary{cursor:pointer;list-style:none;color:var(--chalk);font-weight:700;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;margin-bottom:8px}
+details.adjust summary::-webkit-details-marker{display:none}
+details.adjust summary::after{content:" ▾";opacity:.7}
+details.adjust[open] summary::after{content:" ▴"}
+.rule .t{display:none}
+.rule .ex{font-size:12px}
 </style>
 </head>
 <body>
 <header>
   <h1>妈妈手小碗菜</h1>
-  <p class="sub">点菜小助手 · 告诉我你的情况，帮你搭一份刚好的</p>
+  <p class="sub">点菜小助手 · 帮你搭一份刚好的</p>
   <div class="rule" id="rule"></div>
 </header>
 <main>
-  <section>
-    <h2>① 你现在是什么情况？</h2>
-    <div class="chips" id="scenes"></div>
-    <p class="note" id="sceneNote"></p>
-  </section>
+  <div class="view on" id="vHome">
+    <button class="bigbtn" id="goGuide"><span class="bt">帮我搭一份</span><span class="bs">告诉我你的情况，推荐搭配</span></button>
+    <button class="bigbtn alt" id="goPick"><span class="bt">我自己点</span><span class="bs">看菜单，想吃什么点什么</span></button>
+  </div>
 
-  <section id="goalSec">
-    <h2>② 这一餐想怎么吃？</h2>
-    <div class="panel">
-      <div class="row"><div class="target"><span id="tVal">550</span> <small>kcal</small></div><div class="note" id="tHint"></div></div>
-      <input type="range" id="target" min="250" max="1000" step="10" value="550" aria-label="目标热量">
-      <div class="note" id="macroGoal" style="margin-top:8px"></div>
-      <div class="chips" style="margin-top:10px">
-        <button class="chip sm" id="noSpicy" aria-pressed="false">不吃辣</button>
-        <button class="chip sm" id="noFried" aria-pressed="false">不吃炸的</button>
-        <button class="chip sm" id="budget" aria-pressed="false">预算 ≤ S$9</button>
-      </div>
+  <div class="view" id="vGuide">
+    <button class="back" data-go="home">‹ 返回</button>
+    <section>
+      <h2>你现在是什么情况？</h2>
+      <div class="chips" id="scenes"></div>
+      <p class="note" id="sceneNote"></p>
+    </section>
+    <div id="guideMore" hidden>
+      <section id="goalSec">
+        <details class="adjust">
+          <summary>想调整热量或口味？</summary>
+          <div class="panel">
+            <div class="row"><div class="target"><span id="tVal">550</span> <small>kcal</small></div><div class="note" id="tHint"></div></div>
+            <input type="range" id="target" min="250" max="1000" step="10" value="550" aria-label="目标热量">
+            <div class="note" id="macroGoal" style="margin-top:8px"></div>
+            <div class="chips" style="margin-top:10px">
+              <button class="chip sm" id="noSpicy" aria-pressed="false">不吃辣</button>
+              <button class="chip sm" id="noFried" aria-pressed="false">不吃炸的</button>
+              <button class="chip sm" id="budget" aria-pressed="false">预算 ≤ S$9</button>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section>
+        <h2>为你搭配</h2>
+        <div id="results"></div>
+      </section>
+      <section id="aiSec" hidden>
+        <details class="adjust">
+          <summary>还有特别要求？问问 AI</summary>
+          <div class="panel">
+            <textarea id="aiQ" placeholder="例如：我刚跑完步，有点上火，想吃清淡点，不要太贵"></textarea>
+            <div class="row" style="margin-top:8px"><span class="note">AI 只会从本店菜单里推荐</span><button class="primary" id="aiGo">问一下</button></div>
+            <div class="ai-out" id="aiOut"></div>
+          </div>
+        </details>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section>
-    <h2>③ 为你搭配</h2>
-    <div id="results"></div>
-  </section>
-
-  <section>
-    <div class="selhead"><h2>自由搭配</h2><div class="seltot" id="selTot" hidden><b id="selK"></b><span id="selH"></span></div></div>
-    <div id="mxCard"></div>
-    <div class="tabs chips" id="tabs"></div>
-    <div class="panel" id="menuList"></div>
-  </section>
-
-  <section id="aiSec" hidden>
-    <h2>④ 还有特别要求？问问 AI</h2>
-    <div class="panel">
-      <textarea id="aiQ" placeholder="例如：我刚跑完步，有点上火，想吃清淡点，不要太贵"></textarea>
-      <div class="row" style="margin-top:8px"><span class="note">AI 只会从本店菜单里推荐</span><button class="primary" id="aiGo">问一下</button></div>
-      <div class="ai-out" id="aiOut"></div>
-    </div>
-  </section>
+  <div class="view" id="vPick">
+    <button class="back" data-go="home">‹ 返回</button>
+    <section>
+      <div class="selhead"><h2>自由搭配</h2><div class="seltot" id="selTot" hidden><b id="selK"></b><span id="selH"></span></div></div>
+      <div id="mxCard"></div>
+      <div class="tabs chips" id="tabs"></div>
+      <div class="panel" id="menuList"></div>
+    </section>
+  </div>
 </main>
 <footer>热量与营养为按常见做法估算的参考值，实际以出品为准。<br>菜名、碗色与价格待店家核对。</footer>
 
@@ -308,7 +338,7 @@ const SCENES = {
 };
 
 let MENU = [], TIERS = {}, BY_ID = {};
-const state = { scene: 'postgym', target: 550, noSpicy: false, noFried: false, budget: false, tab: 'protein', tray: {}, seed: 0 };
+const state = { scene: 'postgym', target: 550, noSpicy: false, noFried: false, budget: false, tab: 'protein', tray: {}, seed: 0, view: 'home', picked: false };
 
 const $ = (id) => document.getElementById(id);
 function el(tag, props, ...kids) {
@@ -446,20 +476,20 @@ function macroBar(t) {
 function renderRule() {
   const box = $('rule'); box.textContent = '';
   const ts = Object.values(TIERS);
-  box.append(el('div', { class: 't' }, '一碗一价 · 按碗的颜色算钱'),
-    el('div', { class: 'tiers' }, ts.map((t) => el('div', { class: 'tr' }, el('span', { class: 'dot', style: `background:${t.color}` }), t.name, el('b', {}, money(t.price))))),
-    el('div', { class: 'ex' }, '一元套餐：不限量米饭 + 汤 · 加 $2 任选一份冰粉'));
+  box.append(el('div', { class: 'tiers' }, ts.map((t) => el('div', { class: 'tr' }, el('span', { class: 'dot', style: `background:${t.color}` }), t.name, el('b', {}, money(t.price))))),
+    el('div', { class: 'ex' }, '按碗的颜色算钱 · 一元套餐：不限量米饭 + 汤'));
 }
 function renderScenes() {
   const box = $('scenes'); box.textContent = '';
   for (const [k, s] of Object.entries(SCENES)) {
-    box.append(el('button', { class: 'chip', 'aria-pressed': String(state.scene === k), onclick: () => {
-      state.scene = k; state.seed = 0;
+    box.append(el('button', { class: 'chip', 'aria-pressed': String(state.picked && state.scene === k), onclick: () => {
+      state.scene = k; state.seed = 0; state.picked = true;
       if (s.target) { state.target = s.target; $('target').value = s.target; }
       renderAll();
     } }, s.label));
   }
-  $('sceneNote').textContent = SCENES[state.scene].note;
+  $('sceneNote').textContent = state.picked ? SCENES[state.scene].note : '先选一个最像你的情况，下面会出搭配。';
+  $('guideMore').hidden = !state.picked;
 }
 function kcalHint(k) {
   return k < 400 ? '偏少，适合加餐/轻食' : k <= 650 ? '一顿正餐的常见范围' : k <= 900 ? '分量十足，吃得满足' : '热量较高，适合运动量大时';
@@ -594,6 +624,7 @@ function effMacro() {
 function renderTray() {
   const t = trayTotal();
   const em = effMacro();
+  $('trayBar').hidden = !t.n;
   $('trayKcal').textContent = t.n ? `已选 ${t.n} 样` : '还没选';
   $('trayMeta').textContent = t.n ? `· 蛋白质 ${r0(em.p)}g · 碳水 ${r0(em.c)}g` : '';
   const pot = trayItems().some(({ it }) => it.cat === 'pot');
@@ -653,6 +684,13 @@ function renderSheet() {
 function openSheet() { renderSheet(); $('sheet').classList.add('open'); }
 function closeSheet() { $('sheet').classList.remove('open'); }
 
+function go(v, push = true) {
+  if (!['home', 'guide', 'pick'].includes(v)) v = 'home';
+  state.view = v;
+  for (const id of ['home', 'guide', 'pick']) $('v' + id[0].toUpperCase() + id.slice(1)).classList.toggle('on', id === v);
+  if (push) { try { history.pushState({ v }, ''); } catch (e) { /* 沙盒里不可用也没关系 */ } }
+  window.scrollTo(0, 0);
+}
 function renderAll() { renderRule(); renderScenes(); renderGoal(); renderResults(); renderMenu(); renderTray(); }
 
 /* ---------- AI 问答（可用时才显示） ---------- */
@@ -725,6 +763,10 @@ async function initAI() {
 function bind() {
   $('target').addEventListener('input', (e) => { state.target = +e.target.value; state.seed = 0; renderGoal(); renderResults(); });
   for (const k of ['noSpicy', 'noFried', 'budget']) $(k).addEventListener('click', () => { state[k] = !state[k]; state.seed = 0; renderGoal(); renderResults(); });
+  $('goGuide').addEventListener('click', () => go('guide'));
+  $('goPick').addEventListener('click', () => go('pick'));
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { if (history.state && history.state.v && history.state.v !== 'home') { try { history.back(); return; } catch (e) { /* fallthrough */ } } go(b.dataset.go, false); }));
+  window.addEventListener('popstate', (e) => go((e.state && e.state.v) || 'home', false));
   $('trayBar').addEventListener('click', openSheet);
   $('trayBar').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') openSheet(); });
   $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); });
@@ -737,7 +779,7 @@ async function boot(saved) {
   window.__TIERS = TIERS;
   BY_ID = Object.fromEntries(MENU.map((i) => [i.id, i]));
   $('target').value = state.target;
-  bind(); renderAll(); initAI();
+  bind(); renderAll(); go(state.view, false); initAI();
   window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(state)));
 }
 const hot = window.claude?.hot;
