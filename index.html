@@ -495,7 +495,14 @@ function flipBook(cards, label) {
   const prev = el('button', { class: 'fbtn', 'aria-label': '上一张', onclick: () => go(-1) }, '‹');
   const next = el('button', { class: 'fbtn', 'aria-label': '下一张', onclick: () => go(1) }, '›');
   function paint() {
-    pages.forEach((p, i) => { p.classList.toggle('flipped', i < cur); p.style.zIndex = i < cur ? i + 1 : n - i + n; p.inert = i !== cur; });
+    pages.forEach((p, i) => {
+      const fl = i < cur, was = p.classList.contains('flipped');
+      p.classList.toggle('flipped', fl); p.inert = i !== cur;
+      const z = fl ? i + 1 : n - i + n;
+      clearTimeout(p._zt);
+      // 正在翻过去的那一页，翻动期间要一直盖在下一页上面，翻完再落到下面
+      if (fl && !was) { p.style.zIndex = 100; p._zt = setTimeout(() => { p.style.zIndex = z; }, 700); } else p.style.zIndex = z;
+    });
     info.textContent = `${label} ${cur + 1} / ${n}`;
     prev.disabled = cur === 0; next.disabled = cur === n - 1;
   }
